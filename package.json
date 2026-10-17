@@ -1,0 +1,23 @@
+{
+  "name": "consum-shop-assistant",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Consum Online (Spain) grocery search, comparison and cart-prep agent. Never places orders.",
+  "type": "module",
+  "bin": { "consum": "src/cli.ts" },
+  "scripts": {
+    "consum": "tsx src/cli.ts",
+    "test": "tsx --test test/*.test.ts",
+    "smoke": "tsx test/cart-smoke.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "engines": { "node": ">=20" },
+  "dependencies": {
+    "playwright": "^1.64.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.5",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
+  }
+}

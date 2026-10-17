@@ -1,0 +1,23 @@
+{
+  "zip_code": "08001",
+  "budget": 65,
+  "rules": {
+    "exclude": [],
+    "avoid_brands": [],
+    "prefer_brands": [],
+    "min_cover": 0.9,
+    "max_oversize": 2,
+    "pins": {
+      "leche protein sin lactosa": "7443278"
+    }
+  },
+  "meal_planning": {
+    "people": 2,
+    "goals": ["high protein", "high ROI", "minimal cooking and dishes", "variety"],
+    "avoid": [],
+    "equipment": ["microwave", "oven"],
+    "meal_template": "protein + side + vegetables + sauce",
+    "principles": "Salt, Fat, Acid, Heat",
+    "delivery_threshold_policy": "reach 60 EUR only with items needed anyway"
+  }
+}

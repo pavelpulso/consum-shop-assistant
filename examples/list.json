@@ -1,0 +1,9 @@
+{
+  "store": "consum",
+  "budget": 65,
+  "items": [
+    { "query": "champiñones laminados", "quantity": 1, "preferred_size_g": 300 },
+    { "query": "tomate triturado", "quantity": 1, "preferred_size_g": 400 },
+    { "query": "leche protein sin lactosa", "quantity": 2, "preferred_size_ml": 1000 }
+  ]
+}

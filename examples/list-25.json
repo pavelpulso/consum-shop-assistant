@@ -1,0 +1,30 @@
+{
+  "store": "consum",
+  "items": [
+    { "query": "pechuga de pollo", "preferred_size_g": 1000 },
+    { "query": "muslos de pollo deshuesados", "preferred_size_g": 600 },
+    { "query": "carne picada vacuno", "preferred_size_g": 500 },
+    { "query": "salmón filetes", "preferred_size_g": 400 },
+    { "query": "atún claro en aceite de oliva", "quantity": 6, "preferred_size_g": 80 },
+    { "query": "huevos", "quantity": 1, "exclude": ["codorniz"] },
+    { "query": "yogur griego natural", "preferred_size_g": 1000 },
+    { "query": "queso fresco batido 0%", "preferred_size_g": 500 },
+    { "query": "requesón", "preferred_size_g": 500 },
+    { "query": "leche protein sin lactosa", "quantity": 2, "preferred_size_ml": 1000 },
+    { "query": "garbanzos cocidos", "quantity": 2, "preferred_size_g": 400 },
+    { "query": "lentejas cocidas", "quantity": 2, "preferred_size_g": 400 },
+    { "query": "arroz basmati", "preferred_size_g": 1000 },
+    { "query": "patata", "preferred_size_g": 2000 },
+    { "query": "boniato", "preferred_size_g": 1000 },
+    { "query": "brócoli", "preferred_size_g": 500 },
+    { "query": "espinacas frescas", "preferred_size_g": 300 },
+    { "query": "pimiento rojo", "preferred_size_g": 500 },
+    { "query": "cebolla", "preferred_size_g": 1000 },
+    { "query": "champiñones laminados", "preferred_size_g": 300 },
+    { "query": "tomate triturado", "preferred_size_g": 400 },
+    { "query": "limón", "preferred_size_g": 500 },
+    { "query": "aceite de oliva virgen extra", "preferred_size_ml": 1000 },
+    { "query": "salsa de soja", "preferred_size_ml": 250 },
+    { "query": "plátano", "preferred_size_g": 1000 }
+  ]
+}
