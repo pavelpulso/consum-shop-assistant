@@ -141,12 +141,12 @@ export function priceOption(item: ListItem, need: ItemResult['need'], p: Product
   const qty = item.quantity ?? 1;
   const headPos = headPosition(item.query, p);
   const base = { product: p, relevance: rel, head: headPos >= 0, headPos, processed: isProcessed(item.query, p, rules), bought: p.code in rules.history };
-  if (p.offer) notes.push(`акция: ${p.offer.price.toFixed(2)} € вместо ${p.regularPrice.toFixed(2)} €${p.offer.until ? ` до ${p.offer.until.slice(0, 10)}` : ''}`);
+  if (p.offer) notes.push(`offer: ${p.offer.price.toFixed(2)} € instead of ${p.regularPrice.toFixed(2)} €${p.offer.until ? ` until ${p.offer.until.slice(0, 10)}` : ''}`);
 
   if (p.soldByWeight) {
     const kg = need?.dim === 'mass' ? need.amount / 1000 : qty * p.minUnit;
     const units = Math.max(p.minUnit, Math.ceil(kg / p.stepUnit - 1e-9) * p.stepUnit);
-    notes.push('продаётся на вес');
+    notes.push('sold by weight');
     return { ...base, units: +units.toFixed(3), cost: +(units * p.price).toFixed(2), coveredAmount: units * 1000, overshoot: need ? (units * 1000) / need.amount : undefined, notes };
   }
 
@@ -154,12 +154,12 @@ export function priceOption(item: ListItem, need: ItemResult['need'], p: Product
     const units = Math.max(1, Math.ceil((need.amount * rules.min_cover) / p.size.amount - 1e-9));
     const covered = units * p.size.amount;
     const overshoot = covered / need.amount;
-    if (p.sizeSource === 'derived') notes.push('вес вычислен из цены за кг (вес варьируется)');
-    if (overshoot > rules.max_oversize) notes.push(`в ${overshoot.toFixed(1)}× больше нужного`);
+    if (p.sizeSource === 'derived') notes.push('weight derived from price per kg (varies)');
+    if (overshoot > rules.max_oversize) notes.push(`${overshoot.toFixed(1)}× more than needed`);
     return { ...base, units, cost: +(units * p.price).toFixed(2), coveredAmount: covered, overshoot, notes };
   }
 
-  if (need) notes.push('размер не определён — количество = quantity');
+  if (need) notes.push('size unknown, quantity = packs');
   return { ...base, units: qty, cost: +(qty * p.price).toFixed(2), notes };
 }
 
@@ -180,7 +180,7 @@ export function matchItem(item: ListItem, products: Product[], rules: Rules = DE
   if (code) {
     const pinned = unique.find(p => p.code === code);
     if (pinned?.available) return { item, need, pick: priceOption(item, need, pinned, 1, rules), alternatives: [], unavailable: [], uncertainties, pinned: true };
-    uncertainties.push(`закреплённый товар ${code} ${pinned ? 'нет в наличии' : 'не найден'} — подобрана замена`);
+    uncertainties.push(`pinned product ${code} ${pinned ? 'out of stock' : 'not found'}, picked a substitute`);
   }
 
   const excluded = [...(item.exclude ?? []), ...rules.exclude].map(normalize);
@@ -193,7 +193,7 @@ export function matchItem(item: ListItem, products: Product[], rules: Rules = DE
   const weakHeadOnly = !strongHeaded.length && headed.length > 0 && !all.some(s => s.rel >= 0.5);
   const scored = strongHeaded.length ? strongHeaded : weakHeadOnly ? headed : all;
   const best = Math.max(0, ...scored.map(s => s.rel));
-  if (best < 1) uncertainties.push(best === 0 ? 'нет товаров по запросу' : `нет точного совпадения по всем словам (лучшее ${Math.round(best * 100)}%)`);
+  if (best < 1) uncertainties.push(best === 0 ? 'no products found' : `no product matches every word (best ${Math.round(best * 100)}%)`);
   const relevant = scored.filter(s => s.rel >= (weakHeadOnly ? best : Math.max(0.5, best)));
 
   const options = relevant.filter(s => s.p.available).map(s => priceOption(item, need, s.p, s.rel, rules));
@@ -205,13 +205,13 @@ export function matchItem(item: ListItem, products: Product[], rules: Rules = DE
   const brands = item.prefer_brand ? [item.prefer_brand] : rules.prefer_brands;
   const idx = options.findIndex(o => brands.some(b => normalize(o.product.brand).includes(normalize(b))));
   if (idx > 0) options.unshift(...options.splice(idx, 1));
-  if (item.prefer_brand && idx < 0) uncertainties.push(`бренд «${item.prefer_brand}» не найден`);
+  if (item.prefer_brand && idx < 0) uncertainties.push(`brand "${item.prefer_brand}" not found`);
 
   const pick = options[0];
-  if (pick && !pick.head) uncertainties.push('название товара начинается не с запрошенного — проверь');
-  if (pick?.processed) uncertainties.push('похоже на готовый/переработанный продукт');
-  if (pick && need && pick.coveredAmount === undefined) uncertainties.push('не удалось сравнить размер с preferred_size');
-  if (pick?.overshoot !== undefined && pick.overshoot > rules.max_oversize) uncertainties.push('подходящей фасовки нет, только крупная');
+  if (pick && !pick.head) uncertainties.push('product name does not start with the requested word, check it');
+  if (pick?.processed) uncertainties.push('looks like a ready-made/processed product');
+  if (pick && need && pick.coveredAmount === undefined) uncertainties.push('could not compare size with preferred_size');
+  if (pick?.overshoot !== undefined && pick.overshoot > rules.max_oversize) uncertainties.push('no suitable pack size, only a larger one');
 
   return {
     item,

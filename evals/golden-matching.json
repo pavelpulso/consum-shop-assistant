@@ -1,0 +1,386 @@
+{
+ "_about": "Golden set: generic shopping-list lines as a person writes them -> the product actually bought (bought) and products a human would also accept (accept). Products come from fixtures/catalog.json (recorded from the public Consum catalog). No personal data.",
+ "cases": [
+  {
+   "id": "line-01",
+   "item": {
+    "query": "leche semidesnatada",
+    "quantity": 6,
+    "preferred_size_ml": 1000
+   },
+   "bought": "7080604",
+   "accept": [
+    "7080604",
+    "5583190"
+   ]
+  },
+  {
+   "id": "line-02",
+   "item": {
+    "query": "leche sin lactosa semidesnatada",
+    "quantity": 6,
+    "preferred_size_ml": 1000
+   },
+   "bought": "7161685",
+   "accept": [
+    "7161685",
+    "7181720",
+    "7116627",
+    "7299766"
+   ]
+  },
+  {
+   "id": "line-03",
+   "item": {
+    "query": "bebida de avena",
+    "quantity": 2,
+    "preferred_size_ml": 1000
+   },
+   "bought": "7180797",
+   "accept": [
+    "7180797",
+    "7288397",
+    "7355980",
+    "7391154",
+    "7240096",
+    "7275720"
+   ]
+  },
+  {
+   "id": "line-04",
+   "item": {
+    "query": "bebida de soja sin azucar",
+    "quantity": 2,
+    "preferred_size_ml": 1000
+   },
+   "bought": "7113756",
+   "accept": [
+    "7113756",
+    "7288384",
+    "7436975"
+   ]
+  },
+  {
+   "id": "line-05",
+   "item": {
+    "query": "yogur natural",
+    "quantity": 1,
+    "preferred_size_g": 500
+   },
+   "bought": "7340888",
+   "accept": [
+    "7340888",
+    "7199636",
+    "227652",
+    "7371029",
+    "7228849"
+   ]
+  },
+  {
+   "id": "line-06",
+   "item": {
+    "query": "queso cottage",
+    "quantity": 1
+   },
+   "bought": "7413953",
+   "accept": [
+    "7413953",
+    "7472657",
+    "7464548",
+    "7478154"
+   ]
+  },
+  {
+   "id": "line-07",
+   "item": {
+    "query": "requesón",
+    "quantity": 1,
+    "preferred_size_g": 250
+   },
+   "bought": "242727",
+   "accept": [
+    "242727"
+   ]
+  },
+  {
+   "id": "line-08",
+   "item": {
+    "query": "huevos",
+    "quantity": 1
+   },
+   "bought": "7442275",
+   "accept": [
+    "7442275",
+    "7442267",
+    "7358976",
+    "7442242"
+   ]
+  },
+  {
+   "id": "line-09",
+   "item": {
+    "query": "pechuga de pollo",
+    "quantity": 1,
+    "preferred_size_g": 500
+   },
+   "bought": "7316040",
+   "accept": [
+    "7316040",
+    "7391746"
+   ]
+  },
+  {
+   "id": "line-10",
+   "item": {
+    "query": "carne picada vacuno",
+    "quantity": 1,
+    "preferred_size_g": 400
+   },
+   "bought": "922823",
+   "accept": [
+    "922823"
+   ]
+  },
+  {
+   "id": "line-11",
+   "item": {
+    "query": "salmón",
+    "quantity": 1,
+    "preferred_size_g": 300
+   },
+   "bought": "7487734",
+   "accept": [
+    "7487734",
+    "7434744",
+    "142752",
+    "7437317"
+   ]
+  },
+  {
+   "id": "line-12",
+   "item": {
+    "query": "atún en aceite de oliva",
+    "quantity": 3
+   },
+   "bought": "7043743",
+   "accept": [
+    "7043743"
+   ]
+  },
+  {
+   "id": "line-13",
+   "item": {
+    "query": "tofu",
+    "quantity": 1,
+    "preferred_size_g": 400
+   },
+   "bought": "7300015",
+   "accept": [
+    "7300015"
+   ]
+  },
+  {
+   "id": "line-14",
+   "item": {
+    "query": "garbanzos cocidos",
+    "quantity": 2,
+    "preferred_size_g": 400
+   },
+   "bought": "7043987",
+   "accept": [
+    "7043987",
+    "7042364",
+    "7233349",
+    "7183627",
+    "7385771"
+   ]
+  },
+  {
+   "id": "line-15",
+   "item": {
+    "query": "lentejas cocidas",
+    "quantity": 2,
+    "preferred_size_g": 400
+   },
+   "bought": "7043982",
+   "accept": [
+    "7043982",
+    "7042000"
+   ]
+  },
+  {
+   "id": "line-16",
+   "item": {
+    "query": "arroz largo",
+    "quantity": 1,
+    "preferred_size_g": 1000
+   },
+   "bought": "7022754",
+   "accept": [
+    "7022754",
+    "7240807",
+    "7282205",
+    "7473353"
+   ]
+  },
+  {
+   "id": "line-17",
+   "item": {
+    "query": "tomate triturado",
+    "quantity": 2,
+    "preferred_size_g": 400
+   },
+   "bought": "7029213",
+   "accept": [
+    "7029213",
+    "7029205"
+   ]
+  },
+  {
+   "id": "line-18",
+   "item": {
+    "query": "copos de avena",
+    "quantity": 1,
+    "preferred_size_g": 500
+   },
+   "bought": "7427933",
+   "accept": [
+    "7427933",
+    "7251507"
+   ]
+  },
+  {
+   "id": "line-19",
+   "item": {
+    "query": "cebolla",
+    "quantity": 1,
+    "preferred_size_g": 1000
+   },
+   "bought": "961342",
+   "accept": [
+    "961342",
+    "76018"
+   ]
+  },
+  {
+   "id": "line-20",
+   "item": {
+    "query": "zanahoria",
+    "quantity": 1,
+    "preferred_size_g": 1000
+   },
+   "bought": "4501508",
+   "accept": [
+    "4501508",
+    "4501375"
+   ]
+  },
+  {
+   "id": "line-21",
+   "item": {
+    "query": "espinacas frescas",
+    "quantity": 1,
+    "preferred_size_g": 300
+   },
+   "bought": "7054273",
+   "accept": [
+    "7054273",
+    "7246916"
+   ]
+  },
+  {
+   "id": "line-22",
+   "item": {
+    "query": "plátano",
+    "quantity": 1,
+    "preferred_size_g": 1000
+   },
+   "bought": "26104",
+   "accept": [
+    "26104",
+    "7243525"
+   ]
+  },
+  {
+   "id": "line-23",
+   "item": {
+    "query": "champiñones laminados",
+    "quantity": 1,
+    "preferred_size_g": 300
+   },
+   "bought": "7314896",
+   "accept": [
+    "7314896",
+    "7327307"
+   ]
+  },
+  {
+   "id": "line-24",
+   "item": {
+    "query": "mantequilla",
+    "quantity": 1,
+    "preferred_size_g": 250
+   },
+   "bought": "7104599",
+   "accept": [
+    "7104599",
+    "7242618"
+   ]
+  },
+  {
+   "id": "line-25",
+   "item": {
+    "query": "aceite de oliva virgen extra",
+    "quantity": 1,
+    "preferred_size_ml": 1000
+   },
+   "bought": "7265705",
+   "accept": [
+    "7265705",
+    "7264617",
+    "880799"
+   ]
+  },
+  {
+   "id": "line-26",
+   "item": {
+    "query": "pan de molde sin gluten",
+    "quantity": 1
+   },
+   "bought": "7435142",
+   "accept": [
+    "7435142",
+    "7238470",
+    "7282028",
+    "7435147"
+   ]
+  },
+  {
+   "id": "line-27",
+   "item": {
+    "query": "café molido",
+    "quantity": 1,
+    "preferred_size_g": 250
+   },
+   "bought": "7045255",
+   "accept": [
+    "7045255",
+    "7286644",
+    "7250330",
+    "7071629"
+   ]
+  },
+  {
+   "id": "line-28",
+   "item": {
+    "query": "pimiento rojo",
+    "quantity": 1,
+    "preferred_size_g": 500
+   },
+   "bought": "66290",
+   "accept": [
+    "66290"
+   ]
+  }
+ ]
+}

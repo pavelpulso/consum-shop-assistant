@@ -20,7 +20,7 @@ test('parseSize handles grams, litres, packs and decimals', () => {
   assert.deepEqual(parseSize('Leche Pack 6 x 1,5 L'), { amount: 9000, dim: 'volume', packCount: 6 });
   assert.deepEqual(parseSize('Sopinstant Caja 58,5 Gr'), { amount: 59, dim: 'mass', packCount: 1 });
   assert.equal(parseSize('Champiñón Laminado Peso Variable'), undefined);
-  assert.equal(formatSize({ amount: 315, dim: 'mass', packCount: 3 }), '3×105 г');
+  assert.equal(formatSize({ amount: 315, dim: 'mass', packCount: 3 }), '3×105 g');
 });
 
 test('singularQuery strips Spanish plurals', () => {
@@ -70,7 +70,7 @@ test('processed products lose to plain ones and get flagged when nothing else ex
   const breaded = product({ code: 'e', description: 'Pechuga de Pollo Empanada 500 Gr', price: 3, size: { amount: 500, dim: 'mass', packCount: 1 } });
   const plain = product({ code: 'p', description: 'Pechuga de Pollo 500 Gr', price: 4, size: { amount: 500, dim: 'mass', packCount: 1 } });
   assert.equal(matchItem({ query: 'pechuga de pollo', preferred_size_g: 500 }, [breaded, plain]).pick?.product.code, 'p');
-  assert.match(matchItem({ query: 'pechuga de pollo', preferred_size_g: 500 }, [breaded]).uncertainties.join(), /переработанный/);
+  assert.match(matchItem({ query: 'pechuga de pollo', preferred_size_g: 500 }, [breaded]).uncertainties.join(), /processed/);
 });
 
 test('majority price unit filters look-alikes (eggs vs chocolate egg)', () => {

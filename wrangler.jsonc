@@ -1,0 +1,13 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "consum-basket-agent",
+  "main": "src/worker/index.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "durable_objects": {
+    "bindings": [{ "name": "SHOPPER", "class_name": "ShopperDO" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["ShopperDO"] }],
+  "vars": { "CATALOG_MODE": "fixture", "CONSUM_ZIP": "08001" },
+  "observability": { "enabled": true }
+}

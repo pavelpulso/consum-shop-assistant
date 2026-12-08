@@ -3,3 +3,6 @@ node_modules/
 out/
 *.log
 preferences.json
+.data/
+.dev.vars
+.wrangler/

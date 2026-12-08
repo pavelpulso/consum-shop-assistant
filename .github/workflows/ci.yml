@@ -1,0 +1,65 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    name: Typecheck, tests, offline golden-set eval
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+        env:
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+      - run: npm run typecheck
+      - run: npm test
+      - name: Golden-set matching eval (deterministic, no API key)
+        run: npm run eval
+      - if: always()
+        run: test -f out/evals/matching.md && cat out/evals/matching.md >> "$GITHUB_STEP_SUMMARY" || true
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: matching-eval
+          path: out/evals/
+          if-no-files-found: ignore
+
+  agent-eval:
+    name: Agent eval (Claude API + LLM judge)
+    runs-on: ubuntu-latest
+    needs: checks
+    env:
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - if: env.ANTHROPIC_API_KEY == ''
+        run: echo "ANTHROPIC_API_KEY secret not set; agent eval skipped." >> "$GITHUB_STEP_SUMMARY"
+      - if: env.ANTHROPIC_API_KEY != ''
+        run: npm ci
+        env:
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+      - if: env.ANTHROPIC_API_KEY != ''
+        run: npm run eval:agent
+      - if: always() && env.ANTHROPIC_API_KEY != ''
+        run: test -f out/evals/agent.md && cat out/evals/agent.md >> "$GITHUB_STEP_SUMMARY" || true
+      - if: always() && env.ANTHROPIC_API_KEY != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: agent-eval
+          path: out/evals/
+          if-no-files-found: ignore

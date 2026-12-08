@@ -25,7 +25,7 @@ export function parseSize(text: string): Size | undefined {
 }
 
 export function formatSize(s: Size): string {
-  const unit = s.dim === 'mass' ? (s.amount >= 1000 ? 'кг' : 'г') : s.amount >= 1000 ? 'л' : 'мл';
+  const unit = s.dim === 'mass' ? (s.amount >= 1000 ? 'kg' : 'g') : s.amount >= 1000 ? 'L' : 'ml';
   const value = s.amount >= 1000 ? +(s.amount / 1000).toFixed(2) : s.amount;
   return s.packCount > 1 ? `${s.packCount}×${+(value / s.packCount).toFixed(2)} ${unit}` : `${value} ${unit}`;
 }

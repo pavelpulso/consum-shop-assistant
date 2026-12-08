@@ -19,15 +19,17 @@ export interface Plan {
   stats: { requests: number; seconds: number; llm_calls: 0 };
 }
 
-export async function searchWithVariants(query: string): Promise<Product[]> {
+export type Search = (query: string, limit?: number) => Promise<Product[]>;
+
+export async function searchWithVariants(query: string, search: Search = searchProducts): Promise<Product[]> {
   const variants = [...new Set([query, singularQuery(query)])];
   const results: Product[] = [];
-  for (const q of variants) results.push(...(await searchProducts(q)));
+  for (const q of variants) results.push(...(await search(q)));
   const words = singularQuery(query).split(/\s+/);
   for (let n = words.length - 1; n >= 1 && !results.some(p => p.available && headMatch(query, p)); n--) {
     const shorter = words.slice(0, n).join(' ');
     log.debug(`no head match for "${query}", trying "${shorter}"`);
-    results.push(...(await searchProducts(shorter)));
+    results.push(...(await search(shorter)));
   }
   return results;
 }
@@ -43,19 +45,19 @@ export function cartLines(items: ItemResult[]): { id: number; quantity: number; 
   return [...byId.values()];
 }
 
-async function findCandidates(item: ListItem, rules: Rules): Promise<Product[]> {
+export async function findCandidates(item: ListItem, rules: Rules, search: Search = searchProducts): Promise<Product[]> {
   const code = pinnedCode(item, rules);
   if (code) {
-    const exact = (await searchProducts(code, 3)).filter(p => p.code === code);
+    const exact = (await search(code, 3)).filter(p => p.code === code);
     if (exact.some(p => p.available)) return exact;
-    return exact.concat(await searchWithVariants(item.query));
+    return exact.concat(await searchWithVariants(item.query, search));
   }
-  const found = await searchWithVariants(item.query);
+  const found = await searchWithVariants(item.query, search);
   for (const [historyCode, historyName] of Object.entries(rules.history)) {
     const asBought = { description: '', historyName, brand: '' } as Product;
     if (found.some(p => p.code === historyCode) || relevance(item.query, asBought) < 1 || !headMatch(item.query, asBought)) continue;
     log.debug(`"${item.query}" matches previously bought "${historyName}", fetching ${historyCode}`);
-    found.push(...(await searchProducts(historyCode, 3)).filter(p => p.code === historyCode).map(p => ({ ...p, historyName })));
+    found.push(...(await search(historyCode, 3)).filter(p => p.code === historyCode).map(p => ({ ...p, historyName })));
   }
   for (const p of found) if (p.code in rules.history) p.historyName = rules.history[p.code];
   return found;
@@ -78,7 +80,7 @@ export async function buildPlan(list: ShoppingList, rules: Rules = DEFAULT_RULES
       const error = (e as Error).message;
       log.error(`"${item.query}": ${error}`);
       errors.push({ query: item.query, error });
-      items.push({ item, alternatives: [], unavailable: [], uncertainties: [`ошибка поиска: ${error}`] });
+      items.push({ item, alternatives: [], unavailable: [], uncertainties: [`search failed: ${error}`] });
     }
   }
 
@@ -118,8 +120,8 @@ export async function buildPlan(list: ShoppingList, rules: Rules = DEFAULT_RULES
     const gap = +(delivery.threshold - subtotal).toFixed(2);
     const saving = delivery.feeBelow - delivery.feeAbove;
     plan.thresholdNote = gap <= saving
-      ? `До ${delivery.threshold} € не хватает ${gap.toFixed(2)} € — добор нужными вещами почти бесплатен (доставка дешевле на ${saving} €).`
-      : `До ${delivery.threshold} € не хватает ${gap.toFixed(2)} €. Добирать имеет смысл только тем, что и так нужно: доставка станет дешевле на ${saving} €.`;
+      ? `${gap.toFixed(2)} € short of ${delivery.threshold} €: topping up with things you need anyway is almost free (delivery gets ${saving} € cheaper).`
+      : `${gap.toFixed(2)} € short of ${delivery.threshold} €. Only top up with things you need anyway: delivery gets ${saving} € cheaper.`;
   }
   plan.stats = { requests: requestCount() - requestsBefore, seconds: +((Date.now() - started) / 1000).toFixed(1), llm_calls: 0 };
   return plan;

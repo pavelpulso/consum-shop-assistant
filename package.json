@@ -1,23 +1,45 @@
 {
   "name": "consum-shop-assistant",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
-  "description": "Consum Online (Spain) grocery search, comparison and cart-prep agent. Never places orders.",
+  "description": "Consum (Spain) grocery agent: tool-calling Claude agent with durable per-user state on Cloudflare Durable Objects, human-in-the-loop checkout, evals and traces. Never places orders.",
   "type": "module",
-  "bin": { "consum": "src/cli.ts" },
+  "bin": {
+    "consum": "src/cli.ts"
+  },
   "scripts": {
     "consum": "tsx src/cli.ts",
+    "agent": "tsx src/agent-cli.ts",
+    "chat": "tsx src/agent-cli.ts chat",
+    "traces": "tsx src/agent-cli.ts traces",
+    "mcp": "tsx src/mcp/server.ts",
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
     "test": "tsx --test test/*.test.ts",
+    "eval": "tsx src/evals/matching.ts",
+    "eval:agent": "tsx src/evals/agent-eval.ts",
     "smoke": "tsx test/cart-smoke.ts",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.worker.json",
+    "record-fixtures": "tsx scripts/record-fixtures.ts"
   },
-  "engines": { "node": ">=20" },
+  "engines": {
+    "node": ">=24"
+  },
   "dependencies": {
-    "playwright": "^1.64.1"
+    "@anthropic-ai/sdk": "^1.18.0",
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "playwright": "^1.64.1",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261207.1",
     "@types/node": "^26.6.5",
     "tsx": "^4.23.15",
-    "typescript": "^7.0.2"
+    "typescript": "^7.0.2",
+    "wrangler": "^4.171.1"
+  },
+  "allowScripts": {
+    "workerd@1.20261203.1": true,
+    "esbuild@0.28.2": true
   }
 }

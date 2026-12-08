@@ -151,11 +151,11 @@ export async function readCart(): Promise<Cart> {
 
 export function formatCart(cart: Cart): string {
   return [
-    '| Код | Товар | Кол-во | Сумма |',
+    '| Code | Product | Qty | Total |',
     '|---|---|---|---|',
     ...cart.lines.map(l => `| ${l.code} | ${l.name} | ${l.quantity} | ${l.total.toFixed(2)} € |`),
     '',
-    `Товары: ${cart.products.toFixed(2)} € · Доставка: ${cart.delivery.toFixed(2)} € · Итого: ${cart.total.toFixed(2)} €`,
+    `Products: ${cart.products.toFixed(2)} € · Delivery: ${cart.delivery.toFixed(2)} € · Total: ${cart.total.toFixed(2)} €`,
   ].join('\n');
 }
 
