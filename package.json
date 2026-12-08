@@ -21,6 +21,7 @@
     "eval": "tsx src/evals/matching.ts",
     "screenshots": "tsx scripts/screenshots.ts",
     "eval:report": "tsx scripts/eval-report.ts",
+    "usage-stats": "tsx scripts/usage-stats.ts",
     "eval:agent": "tsx src/evals/agent-eval.ts",
     "eval:matrix": "tsx src/evals/matrix.ts",
     "smoke": "tsx test/cart-smoke.ts",

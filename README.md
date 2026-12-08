@@ -32,6 +32,36 @@ Session 2, a new conversation days later:
 
 That second session is the point: state lives in the user's Durable Object, not in the chat transcript.
 
+## Real usage
+
+I use this for my own weekly groceries. In practice the loop is: I tell Claude Code (with a [skill](https://docs.anthropic.com/en/docs/claude-code/skills) wrapping the [deterministic CLI](#legacy-deterministic-cli)) what I need this week and what is still in the fridge; it writes the list, runs `plan` against the live Consum catalog, resolves flagged lines, and shows me the basket. I change quantities and drop or add things in the chat, it re-plans, and after my explicit yes it fills the real Consum cart with `cart-fill --apply`. I review the cart on tienda.consum.es and check out myself. The tool never pays.
+
+Real use went through that CLI path, not the chat agent on Workers. The numbers below come from the plan files those runs wrote; the method is under the table.
+
+| Metric | Value |
+|---|---|
+| Period of real use | 2026-10-17 → 2026-12-03 |
+| Weekly baskets prepared with the tool | 4 |
+| Plan runs (each edit in the chat re-plans) | 45, 0 with errors |
+| Engine time per full plan run | 9–19 s (live catalog + Consum's own cart quote) |
+| Basket size | 22–41 lines (median 30), 53–88 units |
+| Basket lines across all baskets | 123 |
+| Basket total | roughly 60–120 € per order |
+| Lines resolved by a pin (past order or earlier choice, no matching) | 115 |
+| Lines picked by the matcher | 34; 12 later dropped from the list by me (not a pick error) |
+| Matcher picks kept as picked | 18 of 22 (82%) |
+| Matcher picks replaced, had been flagged for review | 3 of 22 |
+| Matcher picks replaced, not flagged (silent miss) | 1 of 22: a household-goods query matched the wrong product type |
+| Cart edits after `cart-fill` (one recorded basket) | 26 of 36 lines unchanged, 3 quantities changed, 7 removed, 4 added by hand |
+| Baskets actually checked out | 3 of 4: Consum order-confirmation emails arrived within 30 min of the last `cart-fill`. The 4th basket has no confirmation after it. Checkout happens on the Consum site, so the tool itself does not log it |
+| Time spent per basket, end to end | not recorded |
+
+**Time saved, estimated.** Assumption: a manual order takes 30–40 minutes of searching and comparing ([The problem](#the-problem); my estimate, not measured). The tool does the searching, pricing and cart filling in seconds, so over 4 baskets that is an upper bound of about 2–2.5 hours saved. The real saving is lower: reviewing the basket and the chat about what to buy still take my time, and that time was not measured.
+
+**What this shows.** Most lines of a weekly basket are repeat products, so pins from order history carry most of the work (115 of 149 lines here) and need no matching at all. On new items the matcher was right 4 times out of 5, and 3 of its 4 misses were flagged instead of guessed. People still edit the cart: in the one basket where I saved the cart after my own changes, about 7 of 10 lines were left as planned.
+
+**Method.** `npm run usage-stats -- out` reads the gitignored `out/plan-*.json` files that `consum plan` writes and prints only aggregates. One basket = all plan runs on one UTC day; its final basket is the last plan with more than 3 lines plus any small add-on plans after it. A matcher pick counts as kept when the same product code is still the pick in the final basket. `--cart <file> --cart-session <date>` compares one exported cart table (`| code | name | qty | … |`) with that day's final basket. Euro totals are rounded to 10 €; no product lists, prices per order, addresses or account data leave the machine.
+
 ## Architecture
 
 ```mermaid
@@ -285,6 +315,8 @@ Set `DEMO_TOKEN` as a secret too before sharing the URL: the demo identifies use
 
 ## Not verified live yet
 
+Already proven by [real use](#real-usage): the deterministic CLI against the live Consum catalog from a local machine, Consum's own cart quote for totals, and `cart-fill --apply` on a real logged-in cart, across 4 weekly baskets and 45 plan runs with no errors.
+
 These have **not** been run against real services:
 
 - **OpenRouter provider against the real API and the model matrix:** unit-tested with a mocked `fetch`, and run live once for the model matrix (10 cases, 5 models, 2026-12-08). Not run on the deployed Worker.
@@ -299,7 +331,8 @@ These have **not** been run against real services:
 - Diet rules are keyword lists on product names (e.g. "pan" → gluten unless "sin gluten"); they warn, they don't read ingredient lists.
 - The demo has no real authentication; the user ID is a path segment.
 - The live catalog sits behind Imperva/Incapsula; it may block Cloudflare's egress IPs. Fixture mode is the default for that reason.
-- Real-order numbers (42/46) come from one person's two orders.
+- Real-order numbers (42/46) come from one person's two orders, and the [real usage](#real-usage) numbers from one household's 4 baskets. Small samples.
+- Logged-in sessions expire; `cart-fill` and `import-orders` then need a manual `consum login` in a visible browser.
 
 ## What I'd do next
 
