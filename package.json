@@ -22,6 +22,7 @@
     "screenshots": "tsx scripts/screenshots.ts",
     "eval:report": "tsx scripts/eval-report.ts",
     "eval:agent": "tsx src/evals/agent-eval.ts",
+    "eval:matrix": "tsx src/evals/matrix.ts",
     "smoke": "tsx test/cart-smoke.ts",
     "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.worker.json",
     "record-fixtures": "tsx scripts/record-fixtures.ts"
