@@ -8,6 +8,7 @@
     "bindings": [{ "name": "SHOPPER", "class_name": "ShopperDO" }]
   },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["ShopperDO"] }],
-  "vars": { "CATALOG_MODE": "fixture", "CONSUM_ZIP": "08001" },
+  "vars": { "LLM_MODE": "replay", "CATALOG_MODE": "fixture", "CONSUM_ZIP": "08001" },
+  "ratelimits": [{ "name": "SEND_LIMITER", "namespace_id": "1001", "simple": { "limit": 20, "period": 60 } }],
   "observability": { "enabled": true }
 }

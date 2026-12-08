@@ -17,6 +17,11 @@ export default {
     if (!['api', 'traces'].includes(area) || !user || !USER_RE.test(user)) return json({ error: 'not found' }, 404);
     if (env.DEMO_TOKEN && request.headers.get('authorization') !== `Bearer ${env.DEMO_TOKEN}` && url.searchParams.get('token') !== env.DEMO_TOKEN) return json({ error: 'unauthorized' }, 401);
 
+    if (request.method === 'POST' && env.SEND_LIMITER) {
+      const ip = request.headers.get('cf-connecting-ip') ?? 'unknown';
+      if (!(await env.SEND_LIMITER.limit({ key: ip })).success) return json({ error: 'rate limit: try again in a minute' }, 429);
+    }
+
     const shopper = env.SHOPPER.get(env.SHOPPER.idFromName(user));
     if (area === 'traces') return new Response(await shopper.traces(), { headers: { 'content-type': 'text/html; charset=utf-8' } });
 
