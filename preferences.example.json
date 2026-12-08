@@ -2,7 +2,7 @@
   "zip_code": "08001",
   "budget": 65,
   "rules": {
-    "exclude": [],
+    "exclude": ["anchoa"],
     "avoid_brands": [],
     "prefer_brands": [],
     "min_cover": 0.9,
@@ -14,7 +14,7 @@
   "meal_planning": {
     "people": 2,
     "goals": ["high protein", "high ROI", "minimal cooking and dishes", "variety"],
-    "avoid": [],
+    "avoid": ["anchovies"],
     "equipment": ["microwave", "oven"],
     "meal_template": "protein + side + vegetables + sauce",
     "principles": "Salt, Fat, Acid, Heat",

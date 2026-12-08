@@ -296,3 +296,7 @@ npm run consum -- cart-fill out/plan-XXXX.json [--apply]   # dry run unless --ap
 Matching rules: head word must lead the product name; relevance = share of query words found; processed markers (`empanado`, `relleno`, …) rank lower; comparable size first; odd price units rank lower; then, with no size given, the most typical pack size, then cheapest cost for the needed amount. Unclear picks go to `review` instead of being guessed. Preferences and pins live in `preferences.json` (gitignored, see `preferences.example.json`).
 
 `robots.txt` disallows `/api/` for crawlers. This is a personal assistant making a few requests per run, not a crawler; don't use it for bulk scraping.
+
+## License
+
+MIT, see [LICENSE](LICENSE).
