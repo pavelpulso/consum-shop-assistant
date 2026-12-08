@@ -6,6 +6,10 @@ Built as a portfolio case study for AI product engineering: a tool-calling Claud
 
 > **Disclaimer.** Personal, non-commercial project, not affiliated with Consum. Consum has no public API: the live catalog mode uses the same undocumented JSON endpoints the website calls, a handful of requests per run, rate-limited, and stops if blocked. Evals and the default demo use a catalog recorded once from those endpoints (`fixtures/catalog.json`), so they are deterministic and send nothing to Consum.
 
+![Chat with cart and confirmation card (replay mode)](docs/screenshots/chat-confirmation.png)
+
+Screenshots are taken in [replay mode](#run-it-without-an-api-key): scripted model responses, real tools, memory, cart and confirmation. Not a live Claude run.
+
 ## The problem
 
 Weekly grocery orders are repetitive but not identical. The same 20–30 products come back, with substitutions when something is out of stock, a budget, the 60 € threshold where delivery gets cheaper, and dietary limits that rule out half the catalog. Doing it by hand takes 30–40 minutes of searching and comparing unit prices.
@@ -131,14 +135,18 @@ The per-session context snapshot (diet, budget, memory, usual basket) goes into 
 
 `npm run eval`. 28 shopping-list lines written the way a person writes them ("huevos", "espinacas frescas", "salmón" 300 g), each with the product actually bought and the products a person would also accept. Products come from the recorded catalog; no personal data. Deterministic, no API key, 0.3 s, runs on every PR.
 
-| Metric | Result | CI gate |
-|---|---|---|
-| Cold start: acceptable product | **25/28** (89%) | ≥ 75% |
-| Cold start: exactly the bought product | 22/28 | — |
-| Cold start: wrong *and* not flagged for review | 2 ("huevos" → half dozen, "salmón" → 3×50 g tins) | ≤ 2 |
-| With order history: exactly the bought product | **27/28** | ≥ 90% |
+| Metric | Before ranking fix | Now | CI gate |
+|---|---|---|---|
+| Cold start: acceptable product | 25/28 (89%) | **27/28** (96%) | ≥ 75% |
+| Cold start: exactly the bought product | 22/28 | 24/28 | — |
+| Cold start: wrong *and* not flagged for review | 2 ("huevos" → half dozen, "salmón" → 3×50 g tins) | **0** | ≤ 2 |
+| With order history: exactly the bought product | 27/28 | 27/28 | ≥ 90% |
 
-The full per-line table is in the CI job summary and `out/evals/matching.md`. Same story on real data: on 2 real past orders (46 lines, written as generic words), the matcher picked the actually-bought product for 37/46 lines before importing order history and 42/46 after. That run was measured on 2026-10-17 against the live site with my own account; the order data is personal and not in the repo, so CI uses the synthetic golden set above.
+Two general ranking changes, no per-keyword rules. With no size given, the pack closest to the median pack size among candidates wins (so "huevos" picks a dozen, not 6 or 24). Cheaper cost now beats name position, so a 300 g salmon fillet pack beats three 50 g tins. The one remaining miss is "espinacas frescas" (flagged for review, not silent).
+
+Full per-line report: [docs/eval-report.md](docs/eval-report.md) ([HTML](docs/eval-report.html), regenerate with `npm run eval:report`). Also in the CI job summary.
+
+![Offline eval report](docs/screenshots/eval-report.png) Same story on real data: on 2 real past orders (46 lines, written as generic words), the matcher picked the actually-bought product for 37/46 lines before importing order history and 42/46 after. That run was measured on 2026-10-17 against the live site with my own account; the order data is personal and not in the repo, so CI uses the synthetic golden set above.
 
 ### Agent eval (Claude API + LLM judge)
 
@@ -159,7 +167,7 @@ The full per-line table is in the CI job summary and `out/evals/matching.md`. Sa
 
 ### Unit tests
 
-`npm test`: 27 tests, no network, no API key. The agent loop is driven by a scripted model (`test/helpers.ts`) to check loop mechanics, confirmation, crash-resume, sanitiser, permission floors, quantity cap, cross-session memory, OTLP export and the MCP server.
+`npm test`: 31 tests, no network, no API key. The agent loop is driven by a scripted model (`test/helpers.ts`) to check loop mechanics, confirmation, crash-resume, sanitiser, permission floors, quantity cap, cross-session memory, OTLP export and the MCP server.
 
 ## Cost and tokens
 
@@ -172,6 +180,8 @@ The full per-line table is in the CI job summary and `out/evals/matching.md`. Sa
 Prices used for cost (`src/obs/pricing.ts`), per million input/output tokens: Opus 5.5 $4 / $20 (the agent's default model), Sonnet 5.5 $2 / $10 (the eval default).
 
 ## Observability
+
+![Trace viewer, replay run](docs/screenshots/trace-viewer.png)
 
 Every model call and tool call is a span in the user's SQLite: model, tokens in/out/cached, cost, stop reason, tool name, input, permission decision, output, latency. Confirmations are spans too.
 
@@ -188,13 +198,27 @@ Every model call and tool call is a span in the user's SQLite: model, tokens in/
 { "mcpServers": { "consum": { "command": "npx", "args": ["tsx", "src/mcp/server.ts"], "cwd": "/path/to/consum-shop-assistant" } } }
 ```
 
+## Run it without an API key
+
+`LLM_MODE=replay` swaps the Claude client for hand-authored responses in `fixtures/replay/scenarios.json`. Everything else is the real code: agent loop, tool execution, permission gate, memory, SQLite store, confirmation, traces. Nothing calls the model API.
+
+```bash
+npm run chat:replay      # terminal chat
+npm run dev:replay       # Worker + chat page at http://localhost:8787, yellow "Replay mode" banner
+npm run screenshots      # needs `wrangler dev --var LLM_MODE:replay --port 8799` running; writes docs/screenshots/
+```
+
+Scripted prompts: "Soy intolerante a la lactosa. Hazme la compra de la semana para 2." then "Haz el pedido." (confirm or decline in the card). "Hazme la compra de siempre." replays the history flow. Any other message gets a labelled fallback. Replay runs report 0 tokens and $0 and show model name `replay` in traces, so they cannot be mistaken for live runs.
+
+Replay shows that the machinery works end to end. It says nothing about how well Claude chooses products or handles injections: that is what `npm run eval:agent` is for.
+
 ## Run it
 
 Node ≥ 24 (uses built-in `node:sqlite`).
 
 ```bash
 npm install
-npm test                 # 27 unit tests, offline
+npm test                 # 31 unit tests, offline
 npm run eval             # golden-set matching eval, offline
 npm run typecheck
 
@@ -230,10 +254,18 @@ Set `DEMO_TOKEN` as a secret too before sharing the URL: the demo identifies use
 - **Durable Object over D1.** Per-user, single-writer state plus alarms. D1 would be the choice for cross-user queries.
 - **Frozen per-session context.** Keeps the system prompt prefix stable for caching and avoids rewriting history mid-conversation.
 
+## Not verified live yet
+
+Built without an Anthropic API key, so these have **not** been run against real services:
+
+- **Agent eval (`npm run eval:agent`) and the LLM judge:** no pass rate, cost or latency numbers yet. CI runs it only when the `ANTHROPIC_API_KEY` secret is set.
+- **Live Claude behaviour:** model choice, effort setting, thinking blocks, prompt caching hit rate and the injection cases against the real model are untested. Replay covers the loop, not the model.
+- **Deploy:** `wrangler dev` runs locally; `wrangler deploy` has never been run (needs a Cloudflare login).
+- **Langfuse:** OTLP export is tested against a local collector only, not a Langfuse account.
+- **Live Consum catalog from Workers:** only tested from a local machine; may be blocked from Cloudflare egress.
+
 ## Limitations
 
-- The agent eval has not been run yet (no API key on the build machine), so there are no agent quality, cost or latency numbers.
-- Not deployed: `wrangler dev` works locally; deploying needs the owner's Cloudflare login.
 - Diet rules are keyword lists on product names (e.g. "pan" → gluten unless "sin gluten"); they warn, they don't read ingredient lists.
 - The demo has no real authentication; the user ID is a path segment.
 - The live catalog sits behind Imperva/Incapsula; it may block Cloudflare's egress IPs. Fixture mode is the default for that reason.
@@ -261,6 +293,6 @@ npm run consum -- login                # manual login in a visible browser, cook
 npm run consum -- cart-fill out/plan-XXXX.json [--apply]   # dry run unless --apply
 ```
 
-Matching rules: head word must lead the product name; relevance = share of query words found; processed markers (`empanado`, `relleno`, …) rank lower; comparable size first; odd price units rank lower; then cheapest cost for the needed amount. Unclear picks go to `review` instead of being guessed. Preferences and pins live in `preferences.json` (gitignored, see `preferences.example.json`).
+Matching rules: head word must lead the product name; relevance = share of query words found; processed markers (`empanado`, `relleno`, …) rank lower; comparable size first; odd price units rank lower; then, with no size given, the most typical pack size, then cheapest cost for the needed amount. Unclear picks go to `review` instead of being guessed. Preferences and pins live in `preferences.json` (gitignored, see `preferences.example.json`).
 
 `robots.txt` disallows `/api/` for crawlers. This is a personal assistant making a few requests per run, not a crawler; don't use it for bulk scraping.
