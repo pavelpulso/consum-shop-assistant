@@ -1,6 +1,6 @@
 import { DurableObject } from 'cloudflare:workers';
 import { Agent } from '../agent/agent.ts';
-import { anthropicModel, type ModelClient } from '../agent/model.ts';
+import { createModel, isReplayMode, type ModelClient } from '../agent/model.ts';
 import type { Catalog } from '../catalog/catalog.ts';
 import { defaultFixtureCatalog } from '../catalog/fixture.ts';
 import { LiveCatalog } from '../catalog/live.ts';
@@ -13,6 +13,7 @@ export interface Env {
   SHOPPER: DurableObjectNamespace<ShopperDO>;
   ANTHROPIC_API_KEY?: string;
   AGENT_MODEL?: string;
+  LLM_MODE?: 'live' | 'replay';
   CATALOG_MODE?: 'fixture' | 'live';
   CONSUM_ZIP?: string;
   DEMO_TOKEN?: string;
@@ -39,7 +40,7 @@ export class ShopperDO extends DurableObject<Env> {
   private agent(): Promise<Agent> {
     this.agentPromise ??= (async () => {
       const catalog: Catalog = this.env.CATALOG_MODE === 'live' ? new LiveCatalog(this.env.CONSUM_ZIP) : await defaultFixtureCatalog();
-      const model: ModelClient = anthropicModel({ apiKey: this.env.ANTHROPIC_API_KEY, model: this.env.AGENT_MODEL });
+      const model: ModelClient = await createModel({ mode: this.env.LLM_MODE, apiKey: this.env.ANTHROPIC_API_KEY, model: this.env.AGENT_MODEL });
       return new Agent({ store: this.store, catalog, model });
     })();
     return this.agentPromise;
@@ -81,11 +82,11 @@ export class ShopperDO extends DurableObject<Env> {
 
   async state() {
     const s = this.store;
-    return { profile: s.getProfile(), memory: s.memories(), cart: s.cart().map(l => ({ code: l.code, name: l.product.description, quantity: l.quantity, price: l.product.price })), orders: s.orders(10), sessions: s.sessions() };
+    return { replay: isReplayMode(this.env.LLM_MODE), profile: s.getProfile(), memory: s.memories(), cart: s.cart().map(l => ({ code: l.code, name: l.product.description, quantity: l.quantity, price: l.product.price })), orders: s.orders(10), sessions: s.sessions() };
   }
 
   async traces(): Promise<string> {
-    return renderTraces(this.store.runs(30).map(run => ({ run, spans: this.store.spans(run.id) })), `Traces for ${this.ctx.id.name ?? 'user'}`);
+    return renderTraces(this.store.runs(30).map(run => ({ run, spans: this.store.spans(run.id) })), `Traces for ${this.ctx.id.name ?? 'user'}${isReplayMode(this.env.LLM_MODE) ? ' (replay mode: scripted model, no API calls)' : ''}`);
   }
 
   async reset(): Promise<void> {

@@ -11,6 +11,8 @@
     "consum": "tsx src/cli.ts",
     "agent": "tsx src/agent-cli.ts",
     "chat": "tsx src/agent-cli.ts chat",
+    "chat:replay": "LLM_MODE=replay tsx src/agent-cli.ts chat",
+    "dev:replay": "wrangler dev --var LLM_MODE:replay",
     "traces": "tsx src/agent-cli.ts traces",
     "mcp": "tsx src/mcp/server.ts",
     "dev": "wrangler dev",
