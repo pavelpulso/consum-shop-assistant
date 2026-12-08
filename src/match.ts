@@ -54,6 +54,7 @@ export interface Option {
   processed: boolean;
   bought: boolean;
   offUnit?: boolean;
+  packDeviation?: number;
   units: number;
   cost: number;
   coveredAmount?: number;
@@ -167,7 +168,19 @@ function rank(a: Option, b: Option, rules: Rules): number {
   const waste = (o: Option) => (o.overshoot !== undefined && o.overshoot > rules.max_oversize ? 1 : 0);
   const unknown = (o: Option) => (o.coveredAmount === undefined ? 1 : 0);
   return +b.head - +a.head || b.relevance - a.relevance || +b.bought - +a.bought || +a.processed - +b.processed || unknown(a) - unknown(b)
-    || +!!a.offUnit - +!!b.offUnit || waste(a) - waste(b) || a.headPos - b.headPos || a.cost - b.cost;
+    || +!!a.offUnit - +!!b.offUnit || waste(a) - waste(b) || (a.packDeviation ?? 0) - (b.packDeviation ?? 0) || a.cost - b.cost || a.headPos - b.headPos;
+}
+
+const getPackQuantity = (p: Product) => (p.unitPrice > 0 ? p.price / p.unitPrice : undefined);
+
+function markTypicalPacks(options: Option[]) {
+  const quantities = options.map(o => getPackQuantity(o.product)).filter((q): q is number => q !== undefined && q > 0).sort((a, b) => a - b);
+  if (quantities.length < 3) return;
+  const median = quantities[Math.floor((quantities.length - 1) / 2)];
+  for (const o of options) {
+    const quantity = getPackQuantity(o.product);
+    if (quantity) o.packDeviation = +Math.abs(Math.log(quantity / median)).toFixed(1);
+  }
 }
 
 export function matchItem(item: ListItem, products: Product[], rules: Rules = DEFAULT_RULES): ItemResult {
@@ -201,6 +214,7 @@ export function matchItem(item: ListItem, products: Product[], rules: Rules = DE
   for (const o of options) counts.set(o.product.unitPriceUnit, (counts.get(o.product.unitPriceUnit) ?? 0) + 1);
   const top = Math.max(0, ...counts.values());
   if (top > 1) for (const o of options) o.offUnit = counts.get(o.product.unitPriceUnit) !== top;
+  if (!need) markTypicalPacks(options);
   options.sort((a, b) => rank(a, b, rules));
   const brands = item.prefer_brand ? [item.prefer_brand] : rules.prefer_brands;
   const idx = options.findIndex(o => brands.some(b => normalize(o.product.brand).includes(normalize(b))));
