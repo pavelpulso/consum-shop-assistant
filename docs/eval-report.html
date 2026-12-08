@@ -1,0 +1,51 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Offline eval report: product matching</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+body{font:14px/1.45 system-ui,sans-serif;margin:0;padding:28px;color:#1c2320;background:#f5f6f2}
+main{max-width:1100px;margin:0 auto}h1{font-size:22px;margin:0 0 4px}p{color:#66706b;margin:0 0 16px}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:0 0 18px}
+.card{background:#fff;border:1px solid #e2e5df;border-radius:10px;padding:12px 14px}.card b{display:block;font-size:26px}.card span{color:#66706b;font-size:12px}
+table{border-collapse:collapse;width:100%;background:#fff;border:1px solid #e2e5df;border-radius:10px;overflow:hidden}
+th,td{padding:6px 10px;border-top:1px solid #eee;text-align:left}th{background:#fafaf7;color:#556;font-weight:600;border-top:0}
+.exact{color:#1f7a4d}.ok{color:#5b7f1f}.flag{color:#a15c00}.bad{color:#b42318;font-weight:600}
+.gate{margin:0 0 18px;padding:8px 12px;border-radius:8px;background:#e8f5ee;color:#1f7a4d}
+</style></head><body><main>
+<h1>Offline eval report: product matching</h1>
+<p>Deterministic golden set against the recorded public Consum catalog. No API key, no LLM call (0 calls).</p>
+<div class="cards">
+<div class="card"><b>27/28</b><span>cold start: acceptable product</span></div>
+<div class="card"><b>24/28</b><span>cold start: exactly the bought product</span></div>
+<div class="card"><b>27/28</b><span>with order history: exact</span></div>
+<div class="card"><b>0</b><span>wrong picks not flagged for review</span></div>
+</div>
+<div class="gate">CI gate: pass (cold accepted ≥ 75%, history exact ≥ 90%, silent wrong ≤ 2)</div>
+<table><thead><tr><th>Case</th><th>List line</th><th>Should pick</th><th>Cold-start pick</th><th>Cold</th><th>With history</th></tr></thead><tbody>
+<tr><td>line-01</td><td>leche semidesnatada</td><td>Leche Semidesnatada Brik 1 L</td><td>Leche Semidesnatada Brik 1 L</td><td class="exact">exact</td><td class="exact">exact</td></tr>
+<tr><td>line-02</td><td>leche sin lactosa semidesnatada</td><td>Leche sin Lactosa Semidesnatada Brik 1 L</td><td>Leche sin Lactosa Semidesnatada Brik 1 L</td><td class="exact">exact</td><td class="exact">exact</td></tr>
+<tr><td>line-03</td><td>bebida de avena</td><td>Bebida de Avena Brik 1 L</td><td>Bebida de Avena con Calcio Brik 1 L</td><td class="ok">acceptable</td><td class="exact">exact</td></tr>
+<tr><td>line-04</td><td>bebida de soja sin azucar</td><td>Bebida de Soja sin Azúcares Añadidos Brik 1 L</td><td>Bebida de Soja sin Azúcares Añadidos Brik 1 L</td><td class="exact">exact</td><td class="exact">exact</td></tr>
+<tr><td>line-05</td><td>yogur natural</td><td>Yogur Natural Pack de 4 Unidades 4 x 125 Gr</td><td>Yogur Natural Pack de 4 Unidades 4 x 125 Gr</td><td class="exact">exact</td><td class="exact">exact</td></tr>
+<tr><td>line-06</td><td>queso cottage</td><td>Cottage Natural 0% Materia Grasa 200 Gr</td><td>Queso Cottage 175 Gr</td><td class="ok">acceptable</td><td class="ok">acceptable</td></tr>
+<tr><td>line-07</td><td>requesón</td><td>Requesón Tarrina 250 Gr</td><td>Requesón Tarrina 250 Gr</td><td class="exact">exact</td><td class="exact">exact</td></tr>
+<tr><td>line-08</td><td>huevos</td><td>Huevo M 12UD 1 Dc</td><td>Huevo M 12UD 1 Dc</td><td class="exact">exact</td><td class="exact">exact</td></tr>
+<tr><td>line-09</td><td>pechuga de pollo</td><td>Pechuga Pollo Certificado Origen España</td><td>Pechuga Pollo Certificado Origen España</td><td class="exact">exact</td><td class="exact">exact</td></tr>
+<tr><td>line-10</td><td>carne picada vacuno</td><td>Preparado Picada de Vacuno 400 Gr</td><td>Preparado Picada de Vacuno 400 Gr</td><td class="exact">exact</td><td class="exact">exact</td></tr>
+<tr><td>line-11</td><td>salmón</td><td>2 Lomos de Salmon 300 grs Aprox</td><td>2 Lomos de Salmon 300 grs Aprox</td><td class="exact">exact</td><td class="exact">exact</td></tr>
+<tr><td>line-12</td><td>atún en aceite de oliva</td><td>Atún Claro Aceite Oliva Lata 72,5 Gr</td><td>Atún Claro Aceite Oliva Lata 72,5 Gr</td><td class="exact">exact</td><td class="exact">exact</td></tr>
+<tr><td>line-13</td><td>tofu</td><td>Tofu Bio 400 Gr</td><td>Tofu Bio 400 Gr</td><td class="exact">exact</td><td class="exact">exact</td></tr>
+<tr><td>line-14</td><td>garbanzos cocidos</td><td>Garbanzo Cocido Frasco 400 Gr</td><td>Garbanzo Cocido Frasco 400 Gr</td><td class="exact">exact</td><td class="exact">exact</td></tr>
+<tr><td>line-15</td><td>lentejas cocidas</td><td>Lenteja Pardina Cocida Frasco 400 Gr</td><td>Lenteja Pardina Cocida Frasco 400 Gr</td><td class="exact">exact</td><td class="exact">exact</td></tr>
+<tr><td>line-16</td><td>arroz largo</td><td>Arroz Largo 1 Kg</td><td>Arroz Largo 1 Kg</td><td class="exact">exact</td><td class="exact">exact</td></tr>
+<tr><td>line-17</td><td>tomate triturado</td><td>Tomate Triturado Lata 800 Gr</td><td>Tomate Triturado Lata 800 Gr</td><td class="exact">exact</td><td class="exact">exact</td></tr>
+<tr><td>line-18</td><td>copos de avena</td><td>Copos de Avena 500 Gr</td><td>Copos de Avena 500 Gr</td><td class="exact">exact</td><td class="exact">exact</td></tr>
+<tr><td>line-19</td><td>cebolla</td><td>Cebolla Seca Malla Tubo 1 Kg</td><td>Cebolla Seca Malla Tubo 1 Kg</td><td class="exact">exact</td><td class="exact">exact</td></tr>
+<tr><td>line-20</td><td>zanahoria</td><td>Zanahoria de Mesa Bolsa 1 Kg</td><td>Zanahoria de Mesa Bolsa 1 Kg</td><td class="exact">exact</td><td class="exact">exact</td></tr>
+<tr><td>line-21</td><td>espinacas frescas</td><td>Espinacas Bolsa 300 Gr</td><td>Espinacas Cortadas 400 Gr</td><td class="flag">wrong, flagged for review</td><td class="exact">exact</td></tr>
+<tr><td>line-22</td><td>plátano</td><td>Plátano Canario IGP</td><td>Plátano Canario IGP</td><td class="exact">exact</td><td class="exact">exact</td></tr>
+<tr><td>line-23</td><td>champiñones laminados</td><td>Champiñón Laminado Peso Variable</td><td>Champiñón Laminado Peso Variable</td><td class="exact">exact</td><td class="exact">exact</td></tr>
+<tr><td>line-24</td><td>mantequilla</td><td>Mantequilla Pastilla 250 Gr</td><td>Mantequilla Pastilla 250 Gr</td><td class="exact">exact</td><td class="exact">exact</td></tr>
+<tr><td>line-25</td><td>aceite de oliva virgen extra</td><td>Aceite Oliva Virgen Extra Botella 1 L</td><td>Aceite Oliva Virgen Extra Botella 1 L</td><td class="exact">exact</td><td class="exact">exact</td></tr>
+<tr><td>line-26</td><td>pan de molde sin gluten</td><td>Pan de Molde sin Gluten Clásico 350 Gr</td><td>Pan de Molde Cereales sin Gluten 300 Gr</td><td class="ok">acceptable</td><td class="exact">exact</td></tr>
+<tr><td>line-27</td><td>café molido</td><td>Café Molido Natural 250 Gr</td><td>Café Molido Natural 250 Gr</td><td class="exact">exact</td><td class="exact">exact</td></tr>
+<tr><td>line-28</td><td>pimiento rojo</td><td>Pimiento Rojo</td><td>Pimiento Rojo</td><td class="exact">exact</td><td class="exact">exact</td></tr>
+</tbody></table></main></body></html>
