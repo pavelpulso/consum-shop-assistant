@@ -1,7 +1,8 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import { createInterface } from 'node:readline/promises';
 import { Agent, type Effort } from './agent/agent.ts';
-import { anthropicModel } from './agent/model.ts';
+import { createModel } from './agent/model.ts';
+import { REPLAY_LABEL } from './agent/replay.ts';
 import type { Catalog } from './catalog/catalog.ts';
 import { defaultFixtureCatalog } from './catalog/fixture.ts';
 import { LiveCatalog } from './catalog/live.ts';
@@ -22,7 +23,7 @@ const store = new UserStore(nodeSqlite(`.data/${user}.sqlite`));
 
 async function agent(): Promise<Agent> {
   const catalog: Catalog = args.includes('--live') ? new LiveCatalog(process.env.CONSUM_ZIP) : await defaultFixtureCatalog();
-  return new Agent({ store, catalog, model: anthropicModel(), effort: (process.env.AGENT_EFFORT ?? 'medium') as Effort });
+  return new Agent({ store, catalog, model: await createModel({ mode: process.env.LLM_MODE }), effort: (process.env.AGENT_EFFORT ?? 'medium') as Effort });
 }
 
 async function settle(a: Agent, run: RunState, ask: (q: string) => Promise<string>): Promise<void> {
@@ -41,6 +42,7 @@ async function main(): Promise<void> {
     const a = await agent();
     const session = a.startSession();
     const rl = createInterface({ input: process.stdin, output: process.stdout });
+    if (process.env.LLM_MODE === 'replay') console.log(`[${REPLAY_LABEL}]\n`);
     console.log(`Session ${session} for user "${user}". Ctrl+D to quit.\n${store.session(session)!.context}\n`);
     for (;;) {
       const text = await rl.question('\nyou> ').catch(() => undefined);

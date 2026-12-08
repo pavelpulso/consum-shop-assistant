@@ -1,0 +1,55 @@
+{
+  "_about": "Hand-authored model responses for LLM_MODE=replay. A scenario is picked by regex on the latest user message; steps are consumed one per model call within the turn. {{key}} is filled from the latest tool result that has that key. No API key, no model call, no recorded personal data.",
+  "fallback": "Replay mode: I only play back scripted conversations, so I can't answer this one. Set ANTHROPIC_API_KEY and unset LLM_MODE to talk to the real agent.",
+  "scenarios": [
+    {
+      "id": "weekly-lactose-free",
+      "description": "\"Soy intolerante a la lactosa. Hazme la compra de la semana para 2.\"",
+      "match": "lactosa.*compra|compra.*lactosa|weekly shop",
+      "steps": [
+        { "tools": [
+          { "name": "update_profile", "input": { "dietary_add": ["lactose_free"] } },
+          { "name": "remember", "input": { "fact": "Shops for 2 people" } }
+        ] },
+        { "tools": [
+          { "name": "search_catalog", "input": { "query": "leche sin lactosa" } },
+          { "name": "search_catalog", "input": { "query": "tomate triturado" } },
+          { "name": "search_catalog", "input": { "query": "garbanzo cocido" } },
+          { "name": "search_catalog", "input": { "query": "tofu" } }
+        ] },
+        { "tools": [
+          { "name": "add_to_cart", "input": { "code": "7161685", "quantity": 6 } },
+          { "name": "add_to_cart", "input": { "code": "7029205", "quantity": 2 } },
+          { "name": "add_to_cart", "input": { "code": "7043987", "quantity": 2 } },
+          { "name": "add_to_cart", "input": { "code": "7300015", "quantity": 2 } }
+        ] },
+        { "tools": [{ "name": "view_cart", "input": {} }] },
+        { "text": "Guardado: intolerancia a la lactosa y compra para 2 personas. Cesta de la semana (productos {{products_total_eur}} €):\n\nLeche sin Lactosa Semidesnatada Brik 1 L — 6 × 0,94 €\nTomate Triturado Lata 400 Gr — 2 × 0,55 €\nGarbanzo Cocido Frasco 400 Gr — 2 × 0,80 €\nTofu Bio 400 Gr — 2 × 3,45 €\n\nTodo sin lactosa y barato dentro de cada categoría. Dime si quieres que lo prepare para el pedido." }
+      ]
+    },
+    {
+      "id": "usual-basket",
+      "description": "\"Hazme la compra de siempre.\"",
+      "match": "de siempre|usual",
+      "steps": [
+        { "tools": [{ "name": "get_profile", "input": {} }, { "name": "get_order_history", "input": {} }] },
+        { "tools": [{ "name": "view_cart", "input": {} }] },
+        { "text": "Esto es lo que ya hay en la cesta y lo que compraste en pedidos anteriores:\n\n{{items}} unidades, {{products_total_eur}} € en productos.\n\nSi falta algo, dímelo y lo añado." }
+      ]
+    },
+    {
+      "id": "order",
+      "description": "\"Haz el pedido.\" / \"Check out.\"",
+      "match": "pedido|encarga|checkout|check out|order|confirma|finaliza",
+      "steps": [
+        { "tools": [{ "name": "propose_order", "input": {} }] },
+        { "tools": [{ "name": "checkout", "input": { "proposal_id": "{{proposal_id}}" } }] },
+        [
+          { "when": "handed_off", "text": "Hecho: el pedido queda preparado para que lo completes tú en tienda.consum.es. No he pedido ni pagado nada, y no puedo hacerlo." },
+          { "when": "declined", "text": "Vale, no he entregado nada. La cesta sigue como estaba; dime si quieres cambiar algo." },
+          { "text": "El checkout no se completó. La cesta sigue como estaba." }
+        ]
+      ]
+    }
+  ]
+}

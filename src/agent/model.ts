@@ -3,6 +3,10 @@ import type { BetaMessage, MessageCreateParamsNonStreaming } from '@anthropic-ai
 
 export const AGENT_MODEL = process.env.AGENT_MODEL ?? 'claude-opus-5-5';
 
+export type LlmMode = 'live' | 'replay';
+
+export const isReplayMode = (mode?: string) => mode === 'replay';
+
 export interface ModelClient {
   readonly model: string;
   create(params: Omit<MessageCreateParamsNonStreaming, 'model'>): Promise<BetaMessage>;
@@ -20,4 +24,12 @@ export function anthropicModel(opts: { apiKey?: string; model?: string } = {}): 
       fallbacks: 'default',
     }),
   };
+}
+
+export async function createModel(opts: { mode?: string; apiKey?: string; model?: string } = {}): Promise<ModelClient> {
+  if (isReplayMode(opts.mode)) {
+    const { loadReplayFixture, replayModel } = await import('./replay.ts');
+    return replayModel(await loadReplayFixture());
+  }
+  return anthropicModel(opts);
 }

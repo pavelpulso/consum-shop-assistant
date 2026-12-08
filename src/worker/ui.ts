@@ -4,6 +4,7 @@ export const CHAT_PAGE = `<!DOCTYPE html>
 <style>
 :root{--ink:#1c2320;--muted:#66706b;--line:#e2e5df;--bg:#f5f6f2;--accent:#1f7a4d;--warn:#a15c00}
 *{box-sizing:border-box}body{margin:0;font:15px/1.45 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+#replay{display:none;background:#fff3cd;border-bottom:1px solid #e6c65c;color:#5c4400;padding:8px 20px;font-size:13px}
 header{display:flex;gap:12px;align-items:center;padding:12px 20px;border-bottom:1px solid var(--line);background:#fff}
 header h1{font-size:17px;margin:0 auto 0 0}header input{width:110px}
 input,button,textarea{font:inherit}button{border:1px solid var(--line);background:#fff;border-radius:6px;padding:6px 12px;cursor:pointer}
@@ -18,6 +19,7 @@ aside section{background:#fff;border:1px solid var(--line);border-radius:10px;pa
 aside h2{font-size:13px;margin:0 0 6px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
 aside ul{margin:0;padding-left:18px}.muted{color:var(--muted);font-size:13px}
 </style></head><body>
+<div id="replay"><b>Replay mode.</b> Hand-authored model responses from fixtures, no Claude API call, no key. Tools, memory, cart and confirmation are the real code. Try: "Soy intolerante a la lactosa. Hazme la compra de la semana para 2." then "Haz el pedido."</div>
 <header><h1>Basket agent <span class="muted">· Consum demo, never orders or pays</span></h1>
 <label class="muted">user <input id="user" value="demo"></label>
 <button id="newSession">New session</button><a id="traces" target="_blank">Traces</a></header>
@@ -35,6 +37,7 @@ const esc = s => String(s).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', 
 function add(cls, who, text) { const d = document.createElement('div'); d.className = 'msg ' + cls; d.innerHTML = '<b>' + who + '</b>' + esc(text); $('log').append(d); $('log').scrollTop = 1e9; return d; }
 async function refresh() {
   const s = await api('/state');
+  $('replay').style.display = s.replay ? 'block' : 'none';
   $('traces').href = '/traces/' + user();
   const p = s.profile || {};
   $('profile').innerHTML = 'Diet: ' + (p.dietary?.join(', ') || 'none') + '<br>Budget: ' + (p.budget_eur ?? '-') + ' €' + (s.memory?.length ? '<ul>' + s.memory.map(m => '<li>' + esc(m) + '</li>').join('') + '</ul>' : '');
