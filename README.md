@@ -6,6 +6,8 @@ Built as a portfolio case study for AI product engineering: a tool-calling Claud
 
 > **Disclaimer.** Personal, non-commercial project, not affiliated with Consum. Consum has no public API: the live catalog mode uses the same undocumented JSON endpoints the website calls, a handful of requests per run, rate-limited, and stops if blocked. Evals and the default demo use a catalog recorded once from those endpoints (`fixtures/catalog.json`), so they are deterministic and send nothing to Consum.
 
+**Live demo: <https://consum-basket-agent.pullso-code.workers.dev>** (Cloudflare Workers, replay mode: scripted model, recorded catalog, no API keys on the Worker, per-IP rate limited. It cannot spend money or reach Consum.)
+
 ![Chat with cart and confirmation card (replay mode)](docs/screenshots/chat-confirmation.png)
 
 Screenshots are taken in [replay mode](#run-it-without-an-api-key): scripted model responses, real tools, memory, cart and confirmation. Not a live Claude run.
@@ -263,8 +265,10 @@ npm run dev                      # http://localhost:8787 chat page, /traces/demo
 Deploy (needs a Cloudflare account; not done from this repo):
 
 ```bash
-npx wrangler login && npx wrangler secret put ANTHROPIC_API_KEY && npm run deploy
+npx wrangler login && npx wrangler secret put ANTHROPIC_API_KEY && npm run deploy -- --var LLM_MODE:live
 ```
+
+The Worker fails closed: `LLM_MODE` defaults to `replay` in `wrangler.jsonc`, and anything other than `live` runs the scripted model on the fixture catalog, so a missing key can never fall through to a paid provider. Put `LLM_MODE=live` in `.dev.vars` for local live runs.
 
 Set `DEMO_TOKEN` as a secret too before sharing the URL: the demo identifies users by the path segment only.
 
@@ -281,12 +285,12 @@ Set `DEMO_TOKEN` as a secret too before sharing the URL: the demo identifies use
 
 ## Not verified live yet
 
-Built without an Anthropic API key, so these have **not** been run against real services:
+These have **not** been run against real services:
 
 - **OpenRouter provider against the real API and the model matrix:** unit-tested with a mocked `fetch`, and run live once for the model matrix (10 cases, 5 models, 2026-12-08). Not run on the deployed Worker.
 - **Agent eval (`npm run eval:agent`) and the LLM judge:** no pass rate, cost or latency numbers yet. CI runs it only when the `ANTHROPIC_API_KEY` secret is set.
 - **Live Claude behaviour:** model choice, effort setting, thinking blocks, prompt caching hit rate and the injection cases against the real model are untested. Replay covers the loop, not the model.
-- **Deploy:** `wrangler dev` runs locally; `wrangler deploy` has never been run (needs a Cloudflare login).
+- **Workers egress to live Consum:** the Worker is deployed ([demo](https://consum-basket-agent.pullso-code.workers.dev)) in replay mode with the recorded catalog, and the chat flow plus confirmation card were checked in a real browser against it. `CATALOG_MODE=live` from Cloudflare's network has not been tried, and the deployed Worker holds no model API key, so live Claude/OpenRouter runs on it are untested.
 - **Langfuse:** OTLP export is tested against a local collector only, not a Langfuse account.
 - **Live Consum catalog from Workers:** only tested from a local machine; may be blocked from Cloudflare egress.
 
