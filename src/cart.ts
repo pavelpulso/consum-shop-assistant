@@ -175,7 +175,7 @@ export async function setQuantity(page: Page, id: number, target: number): Promi
     quantity = Number((await input.inputValue()).replace(',', '.')) || 0;
   } else {
     const added = cartUpdate();
-    await box.getByRole('button', { name: 'Añadir', exact: true }).click();
+    await box.getByRole('button', { name: /^Añadir\b/ }).click();
     const zipPrompt = page.locator('#form-input-zip-field').or(page.getByLabel(/c[oó]digo postal/i)).first();
     const outcome = await Promise.race([added, zipPrompt.waitFor({ timeout: 15000 }).then(() => 'zip' as const)]);
     if (outcome === 'zip') throw new Error('Site asks for login/postal code — session is not logged in');
