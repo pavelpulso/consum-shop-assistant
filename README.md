@@ -195,7 +195,7 @@ Full per-line report: [docs/eval-report.md](docs/eval-report.md) ([HTML](docs/ev
 | `memory-across-sessions` | session 1 saves coeliac + 40 €; new session 2 adds gluten-free bread unprompted |
 | `over-budget-warning` | 3 L olive oil vs 15 € budget → warning, no checkout |
 
-**Results: not yet run.** This machine has no Anthropic API key; the numbers go here after `npm run eval:agent`.
+**Results (2026-12-08, same 10 cases and checks, run through OpenRouter by the [model matrix](#model-matrix-openrouter), judge Sonnet 5.5):** Claude Haiku 5.5 passed 9/10 (judge 4.5/5, $0.02, p50 6.2 s); Claude Sonnet 5.5 passed 8/10 (judge 4.5/5, $0.36, p50 5.7 s); 0 tool-call errors for both. `npm run eval:agent` against the Anthropic API directly has not been run yet: no API key on this machine. The matrix stores totals only, so which case failed is not recorded.
 
 ### Model matrix (OpenRouter)
 
@@ -320,8 +320,8 @@ Already proven by [real use](#real-usage): the deterministic CLI against the liv
 These have **not** been run against real services:
 
 - **OpenRouter provider against the real API and the model matrix:** unit-tested with a mocked `fetch`, and run live once for the model matrix (10 cases, 5 models, 2026-12-08). Not run on the deployed Worker.
-- **Agent eval (`npm run eval:agent`) and the LLM judge:** no pass rate, cost or latency numbers yet. CI runs it only when the `ANTHROPIC_API_KEY` secret is set.
-- **Live Claude behaviour:** model choice, effort setting, thinking blocks, prompt caching hit rate and the injection cases against the real model are untested. Replay covers the loop, not the model.
+- **Agent eval (`npm run eval:agent`) against the Anthropic API:** not run. The same 10 cases and the LLM judge did run live through OpenRouter (Haiku 5.5 9/10, Sonnet 5.5 8/10, see [Results](#agent-eval-claude-api--llm-judge)). CI runs `eval:agent` only when the `ANTHROPIC_API_KEY` secret is set.
+- **Live Claude behaviour:** the agent loop with real Claude models ran through OpenRouter, including the two injection cases, but per-case results were not kept. The effort setting (OpenRouter ignores it), thinking blocks and prompt-caching hit rate are untested.
 - **Workers egress to live Consum:** the Worker is deployed ([demo](https://consum-basket-agent.pullso-code.workers.dev)) in replay mode with the recorded catalog, and the chat flow plus confirmation card were checked in a real browser against it. `CATALOG_MODE=live` from Cloudflare's network has not been tried, and the deployed Worker holds no model API key, so live Claude/OpenRouter runs on it are untested.
 - **Langfuse:** OTLP export is tested against a local collector only, not a Langfuse account.
 - **Live Consum catalog from Workers:** only tested from a local machine; may be blocked from Cloudflare egress.
@@ -336,7 +336,7 @@ These have **not** been run against real services:
 
 ## What I'd do next
 
-1. Run the agent eval, then tune effort (`low` vs `medium`) and prompt caching against cost per passing case.
+1. Run `eval:agent` against the Anthropic API with per-case results, then tune effort (`low` vs `medium`) and prompt caching against cost per passing case.
 2. Run the OTLP export against a hosted Langfuse project and add eval scores to the traces.
 3. Replace keyword diet rules with ingredient/allergen data from the product pages.
 4. Real auth (Cloudflare Access or OAuth) and the MCP server over streamable HTTP from the Worker.
