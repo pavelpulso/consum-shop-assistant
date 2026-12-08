@@ -12,6 +12,8 @@ import { UserStore, type RunState } from '../store/user-store.ts';
 export interface Env {
   SHOPPER: DurableObjectNamespace<ShopperDO>;
   ANTHROPIC_API_KEY?: string;
+  OPENROUTER_API_KEY?: string;
+  LLM_PROVIDER?: 'anthropic' | 'openrouter';
   AGENT_MODEL?: string;
   LLM_MODE?: 'live' | 'replay';
   CATALOG_MODE?: 'fixture' | 'live';
@@ -40,7 +42,7 @@ export class ShopperDO extends DurableObject<Env> {
   private agent(): Promise<Agent> {
     this.agentPromise ??= (async () => {
       const catalog: Catalog = this.env.CATALOG_MODE === 'live' ? new LiveCatalog(this.env.CONSUM_ZIP) : await defaultFixtureCatalog();
-      const model: ModelClient = await createModel({ mode: this.env.LLM_MODE, apiKey: this.env.ANTHROPIC_API_KEY, model: this.env.AGENT_MODEL });
+      const model: ModelClient = await createModel({ mode: this.env.LLM_MODE, provider: this.env.LLM_PROVIDER, apiKey: this.env.ANTHROPIC_API_KEY, openRouterApiKey: this.env.OPENROUTER_API_KEY, model: this.env.AGENT_MODEL });
       return new Agent({ store: this.store, catalog, model });
     })();
     return this.agentPromise;

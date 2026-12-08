@@ -21,6 +21,8 @@ const metrics: [string, string][] = [
   ['CI gate', failures.length ? `FAIL: ${failures.join('; ')}` : `pass (cold accepted ≥ ${GATES.coldAccepted * 100}%, history exact ≥ ${GATES.historyExact * 100}%, silent wrong ≤ ${GATES.maxSilentWrong})`],
 ];
 
+const matrixMd = await readFile('docs/model-matrix.md', 'utf8').catch(() => '');
+
 const md = [
   '# Offline eval report: product matching',
   '',
@@ -34,7 +36,16 @@ const md = [
   '|---|---|---|---|---|---|',
   ...rows.map(r => `| ${r.id} | ${r.query} | ${boughtName[r.id]} | ${r.cold.pickName ?? '-'} | ${verdict(r.cold)[1]} | ${verdict(r.history)[1]} |`),
   '',
+  matrixMd,
 ].join('\n');
+
+const matrix = await readFile('docs/model-matrix.json', 'utf8').then(j => JSON.parse(j) as { status: string; generated: string | null; rows: Record<string, any>[] }).catch(() => undefined);
+const matrixHtml = matrix ? `<h2>Model matrix (OpenRouter)</h2><p>${matrix.status === 'pending' ? 'Pending live run: no OpenRouter key was available.' : esc(matrix.generated ?? '')}</p>
+<table><thead><tr><th>Model</th><th>Role</th><th>Quality (1-5)</th><th>Pass</th><th>Tool-call error rate</th><th>Cost</th><th>p50 latency</th></tr></thead><tbody>
+${matrix.rows.map(r => matrix.status === 'pending'
+    ? `<tr><td>${esc(r.label)}</td><td>${esc(r.role)}</td><td colspan="5">pending</td></tr>`
+    : `<tr><td>${esc(r.label)}</td><td>${esc(r.role)}</td><td>${r.quality ?? '-'}</td><td>${r.passed}/${r.cases_run}</td><td>${r.tool_error_rate === null ? '-' : `${(r.tool_error_rate * 100).toFixed(1)}%`}</td><td>$${r.cost_usd.toFixed(4)}</td><td>${r.p50_latency_s ?? '-'} s</td></tr>`).join('\n')}
+</tbody></table>` : '';
 
 const html = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Offline eval report: product matching</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -63,7 +74,8 @@ ${rows.map(r => {
     const [hc, ht] = verdict(r.history);
     return `<tr><td>${esc(r.id)}</td><td>${esc(r.query)}</td><td>${esc(boughtName[r.id])}</td><td>${esc(r.cold.pickName ?? '-')}</td><td class="${cc}">${ct}</td><td class="${hc}">${ht}</td></tr>`;
   }).join('\n')}
-</tbody></table></main></body></html>`;
+</tbody></table>
+${matrixHtml}</main></body></html>`;
 
 await mkdir('docs', { recursive: true });
 await writeFile('docs/eval-report.md', md);

@@ -116,7 +116,7 @@ export class Agent {
       cache_control: { type: 'ephemeral' },
     });
     const u = response.usage;
-    const cost = costUsd(response.model, u);
+    const cost = (response as { cost_usd?: number }).cost_usd ?? costUsd(response.model, u);
     run.usage.input += u.input_tokens;
     run.usage.output += u.output_tokens;
     run.usage.cache_read += u.cache_read_input_tokens ?? 0;

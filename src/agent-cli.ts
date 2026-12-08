@@ -23,7 +23,7 @@ const store = new UserStore(nodeSqlite(`.data/${user}.sqlite`));
 
 async function agent(): Promise<Agent> {
   const catalog: Catalog = args.includes('--live') ? new LiveCatalog(process.env.CONSUM_ZIP) : await defaultFixtureCatalog();
-  return new Agent({ store, catalog, model: await createModel({ mode: process.env.LLM_MODE }), effort: (process.env.AGENT_EFFORT ?? 'medium') as Effort });
+  return new Agent({ store, catalog, model: await createModel({ mode: process.env.LLM_MODE, provider: process.env.LLM_PROVIDER, openRouterApiKey: process.env.OPENROUTER_API_KEY, model: process.env.LLM_PROVIDER === 'openrouter' ? process.env.AGENT_MODEL : undefined }), effort: (process.env.AGENT_EFFORT ?? 'medium') as Effort });
 }
 
 async function settle(a: Agent, run: RunState, ask: (q: string) => Promise<string>): Promise<void> {

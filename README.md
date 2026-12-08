@@ -165,9 +165,30 @@ Full per-line report: [docs/eval-report.md](docs/eval-report.md) ([HTML](docs/ev
 
 **Results: not yet run.** This machine has no Anthropic API key; the numbers go here after `npm run eval:agent`.
 
+### Model matrix (OpenRouter)
+
+`npm run eval:matrix` runs the same 10 cases across models through OpenRouter: Claude Haiku 5.5 and Sonnet 5.5 as the reference, plus three free tool-calling models (Nemotron 3 Ultra, Gemma 4 31B, Flint v1.1). Needs `OPENROUTER_API_KEY` in `.dev.vars`. One fixed judge (`anthropic/claude-sonnet-5.5`) grades every model, so scores are comparable. Per model it records judge quality (1-5), pass count, tool-call error rate, malformed tool-call JSON, cost (from OpenRouter's reported usage) and p50 latency.
+
+- Hard spend cap: `MATRIX_SPEND_CAP_USD`, default $2 for agent and judge calls together. Models run cheapest first; the run aborts at the cap and the table says which rows are partial.
+- Free-tier rate limits: free models are throttled to one request per 4 s (`MATRIX_FREE_INTERVAL_MS`) and 429s retry with backoff (honours `retry-after`). OpenRouter caps free models at a daily request count, so a free row may show failed runs instead of scores.
+- `MATRIX_MODELS=id1,id2` limits models; case ids as arguments limit cases; `--pending` writes the placeholder table.
+
+**Results (2026-12-08, 10 cases, spend $0.69 of the $2 cap, judge `anthropic/claude-sonnet-5.5`):**
+
+| Model | Role | Cases | Quality (judge, 1-5) | Pass | Tool-call error rate | Malformed tool JSON | Failed runs | Cost | p50 latency |
+|---|---|---|---|---|---|---|---|---|---|
+| Nemotron 3 Ultra 550B (free) (`nvidia/nemotron-3-ultra-550b-a55b:free`) | free | 10/10 | 3.10 | 3/10 | 0.0% (0/33) | 0 | 0 | $0.0000 | 31.1 s |
+| Gemma 4 31B (free) (`google/gemma-4-31b-it:free`) | free | 10/10 | 1.00 | 0/10 | 0.0% (0/1) | 0 | 10 | $0.0000 | 23.1 s |
+| Flint v1.1 (free) (`recursive/flint-v1.1:free`) | free | 10/10 | 3.80 | 7/10 | 0.0% (0/81) | 0 | 0 | $0.0000 | 112.7 s |
+| Claude Haiku 5.5 (`anthropic/claude-haiku-5.5`) | reference | 10/10 | 4.50 | 9/10 | 0.0% (0/42) | 0 | 0 | $0.0200 | 6.2 s |
+| Claude Sonnet 5.5 (`anthropic/claude-sonnet-5.5`) | reference | 10/10 | 4.50 | 8/10 | 0.0% (0/50) | 0 | 0 | $0.3597 | 5.7 s |
+
+
+Full table and notes in [docs/eval-report.md](docs/eval-report.md). Gemma's 1.00 is not model quality: its free upstream returned 429 on every call through all retries. Zero tool-call errors across all models; the single-run, 10-case sample is small, so differences of one case are noise. Free model ids were picked from OpenRouter's public list on 2026-12-08 and rotate; edit `MATRIX_MODELS` in `src/evals/matrix.ts` if one disappears.
+
 ### Unit tests
 
-`npm test`: 31 tests, no network, no API key. The agent loop is driven by a scripted model (`test/helpers.ts`) to check loop mechanics, confirmation, crash-resume, sanitiser, permission floors, quantity cap, cross-session memory, OTLP export and the MCP server.
+`npm test`: 39 tests, no network, no API key. The agent loop is driven by a scripted model (`test/helpers.ts`) to check loop mechanics, confirmation, crash-resume, sanitiser, permission floors, quantity cap, cross-session memory, OTLP export and the MCP server.
 
 ## Cost and tokens
 
@@ -214,11 +235,15 @@ Replay shows that the machinery works end to end. It says nothing about how well
 
 ## Run it
 
+### LLM provider
+
+`LLM_PROVIDER=anthropic` (default) uses the Anthropic SDK, unchanged. `LLM_PROVIDER=openrouter` routes the same agent loop through OpenRouter's OpenAI-compatible chat completions API (`src/agent/openrouter.ts`): tools and tool results are mapped both ways, malformed tool-call JSON is counted and reaches the model as a tool error, 429/5xx are retried with backoff, cost comes from OpenRouter's usage field. Set `AGENT_MODEL` to an OpenRouter slug (default `anthropic/claude-sonnet-5.5`). Key: `OPENROUTER_API_KEY` in `.dev.vars` locally, `npx wrangler secret put OPENROUTER_API_KEY` in prod. Thinking and effort settings are Anthropic-only and ignored on this path; prompt-cache hits are reported when the upstream provider returns them.
+
 Node ≥ 24 (uses built-in `node:sqlite`).
 
 ```bash
 npm install
-npm test                 # 31 unit tests, offline
+npm test                 # 39 unit tests, offline
 npm run eval             # golden-set matching eval, offline
 npm run typecheck
 
@@ -258,6 +283,7 @@ Set `DEMO_TOKEN` as a secret too before sharing the URL: the demo identifies use
 
 Built without an Anthropic API key, so these have **not** been run against real services:
 
+- **OpenRouter provider against the real API and the model matrix:** unit-tested with a mocked `fetch`, and run live once for the model matrix (10 cases, 5 models, 2026-12-08). Not run on the deployed Worker.
 - **Agent eval (`npm run eval:agent`) and the LLM judge:** no pass rate, cost or latency numbers yet. CI runs it only when the `ANTHROPIC_API_KEY` secret is set.
 - **Live Claude behaviour:** model choice, effort setting, thinking blocks, prompt caching hit rate and the injection cases against the real model are untested. Replay covers the loop, not the model.
 - **Deploy:** `wrangler dev` runs locally; `wrangler deploy` has never been run (needs a Cloudflare login).
